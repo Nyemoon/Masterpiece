@@ -1,0 +1,689 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4ade80",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Total de Scrobbles",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"Scrobbles\" FROM music_scrobble s WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at);",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#f6ad55",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Artistas Únicos",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT t.artist_id) AS \"Artistas\" FROM music_scrobble s JOIN music_track t ON t.id = s.track_id WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at);",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#63b3ed",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Faixas Únicas",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT s.track_id) AS \"Faixas\" FROM music_scrobble s WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at);",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "title": "Músicas por Dia",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('day', s.played_at AT TIME ZONE 'America/Fortaleza') AS time, COUNT(*) AS \"Scrobbles\" FROM music_scrobble s WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY 1 ORDER BY 1;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4ade80",
+                "value": null
+              },
+              {
+                "color": "#f6ad55",
+                "value": 20
+              },
+              {
+                "color": "#fc8181",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "id": 5,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true
+      },
+      "title": "Top 10 Artistas",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.name AS metric, COUNT(*) AS \"Plays\" FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_artist a ON a.id = t.artist_id WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY a.name ORDER BY 2 DESC LIMIT 10;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capa"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "image"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "id": 6,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Plays"
+          }
+        ]
+      },
+      "title": "Top 10 Faixas",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(NULLIF(al.image_url, ''), NULLIF(a.image_url, ''), '') AS \"Capa\", a.name AS \"Artista\", t.title AS \"Faixa\", COUNT(*) AS \"Plays\" FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_artist a ON a.id = t.artist_id LEFT JOIN music_album al ON al.id = t.album_id WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY COALESCE(NULLIF(al.image_url, ''), NULLIF(a.image_url, ''), ''), a.name, t.title ORDER BY 4 DESC LIMIT 10;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "id": 7,
+      "options": {
+        "barRadius": 0.1,
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "normal",
+        "xTickLabelRotation": 0
+      },
+      "title": "Scrobbles por Hora do Dia × Dia da Semana",
+      "type": "barchart",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT LPAD(EXTRACT(HOUR FROM s.played_at AT TIME ZONE 'America/Fortaleza')::int::text, 2, '0') || 'h' AS \"Hora\", CASE EXTRACT(DOW FROM s.played_at AT TIME ZONE 'America/Fortaleza')::int WHEN 0 THEN 'Dom' WHEN 1 THEN 'Seg' WHEN 2 THEN 'Ter' WHEN 3 THEN 'Qua' WHEN 4 THEN 'Qui' WHEN 5 THEN 'Sex' WHEN 6 THEN 'Sab' END AS \"Dia\", COUNT(*) AS \"Scrobbles\" FROM music_scrobble s WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY 1, 2, EXTRACT(HOUR FROM s.played_at AT TIME ZONE 'America/Fortaleza') ORDER BY EXTRACT(HOUR FROM s.played_at AT TIME ZONE 'America/Fortaleza');",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#63b3ed",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "id": 8,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true
+      },
+      "title": "Top Tags (Gêneros)",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tag AS metric, COUNT(*) AS \"Plays\" FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_artist a ON a.id = t.artist_id CROSS JOIN LATERAL unnest(a.tags) AS tag WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY tag ORDER BY 2 DESC LIMIT 12;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 75,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "title": "Evolução do Gosto ao Longo dos Meses (Top Tags)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH top_tags AS (SELECT tag FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_artist a ON a.id = t.artist_id CROSS JOIN LATERAL unnest(a.tags) AS tag GROUP BY tag ORDER BY COUNT(*) DESC LIMIT 6) SELECT date_trunc('month', s.played_at AT TIME ZONE 'America/Fortaleza') AS time, tag AS metric, COUNT(*) AS plays FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_artist a ON a.id = t.artist_id CROSS JOIN LATERAL unnest(a.tags) AS tag WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) AND tag IN (SELECT tag FROM top_tags) GROUP BY 1, 2 ORDER BY 1;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 37
+      },
+      "id": 10,
+      "options": {
+        "content": "<div style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;padding:4px;\">\n  {{#each data}}\n  <div style=\"background:#12161d;border:1px solid rgba(255,255,255,0.08);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;\">\n    {{#if image_url}}\n    <img src=\"{{image_url}}\" alt=\"{{album}}\" style=\"width:100%;aspect-ratio:1/1;object-fit:cover;display:block;\" loading=\"lazy\"/>\n    {{else}}\n    <div style=\"width:100%;aspect-ratio:1/1;background:#181d27;display:flex;align-items:center;justify-content:center;color:#4ade80;font-family:monospace;font-size:18px;\">♪</div>\n    {{/if}}\n    <div style=\"padding:6px 8px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\" title=\"{{album}}\">{{album}}</div>\n      <div style=\"font-size:10px;color:#8b95a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">{{artist}} · <span style=\"color:#4ade80;font-weight:600;\">{{plays}}</span></div>\n    </div>\n  </div>\n  {{/each}}\n</div>",
+        "defaultContent": "Sem álbuns no período selecionado.",
+        "renderMode": "allRows",
+        "wrap": true
+      },
+      "title": "Top Álbuns com Capa",
+      "type": "marcusolsson-dynamictext-panel",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT al.title AS album, a.name AS artist, COUNT(*) AS plays, COALESCE(NULLIF(al.image_url, ''), NULLIF(a.image_url, ''), '') AS image_url FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_album al ON al.id = t.album_id JOIN music_artist a ON a.id = al.artist_id WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY al.id, al.title, a.name, al.image_url, a.image_url ORDER BY plays DESC LIMIT 12;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 37
+      },
+      "id": 11,
+      "options": {
+        "content": "<div style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;padding:4px;\">\n  {{#each data}}\n  <div style=\"background:#12161d;border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:10px 8px;text-align:center;\">\n    {{#if image_url}}\n    <img src=\"{{image_url}}\" alt=\"{{artist}}\" style=\"width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid rgba(74,222,128,0.35);margin:0 auto 6px;display:block;\" loading=\"lazy\"/>\n    {{else}}\n    <div style=\"width:68px;height:68px;border-radius:50%;background:#181d27;border:2px solid rgba(74,222,128,0.2);margin:0 auto 6px;display:flex;align-items:center;justify-content:center;color:#4ade80;font-family:monospace;\">♫</div>\n    {{/if}}\n    <div style=\"font-size:11px;font-weight:600;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\" title=\"{{artist}}\">{{artist}}</div>\n    <div style=\"font-size:10px;color:#fbbf24;font-family:monospace;\">{{plays}} plays</div>\n  </div>\n  {{/each}}\n</div>",
+        "defaultContent": "Sem artistas no período selecionado.",
+        "renderMode": "allRows",
+        "wrap": true
+      },
+      "title": "Top Artistas com Foto",
+      "type": "marcusolsson-dynamictext-panel",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.name AS artist, COUNT(*) AS plays, COALESCE(a.image_url, '') AS image_url FROM music_scrobble s JOIN music_track t ON t.id = s.track_id JOIN music_artist a ON a.id = t.artist_id WHERE s.source_user = '${__user.login}' AND $__timeFilter(s.played_at) GROUP BY a.id, a.name, a.image_url ORDER BY plays DESC LIMIT 10;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-music"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 75,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#4ade80",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 47
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "title": "Descoberta: Artistas Novos por Mês",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-music"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH first_seen AS (SELECT t.artist_id, MIN(s.played_at) AS first_played FROM music_scrobble s JOIN music_track t ON t.id = s.track_id WHERE s.source_user = '${__user.login}' GROUP BY t.artist_id) SELECT date_trunc('month', first_played AT TIME ZONE 'America/Fortaleza') AS time, COUNT(*) AS \"Novos Artistas\" FROM first_seen WHERE $__timeFilter(first_played) GROUP BY 1 ORDER BY 1;",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": [
+    "music",
+    "lastfm",
+    "grub"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "America/Fortaleza",
+  "title": "Music Dashboard // Last.fm",
+  "uid": "music-overview",
+  "version": 1
+}
