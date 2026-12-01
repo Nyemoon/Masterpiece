@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+DO \$\$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = '${GRAFANA_DB_USER:-grafana_ro}') THEN
+        CREATE ROLE ${GRAFANA_DB_USER:-grafana_ro} WITH LOGIN PASSWORD '${GRAFANA_DB_PASSWORD:-troque-isto}';
+    ELSE
+        ALTER ROLE ${GRAFANA_DB_USER:-grafana_ro} WITH LOGIN PASSWORD '${GRAFANA_DB_PASSWORD:-troque-isto}';
+    END IF;
+END
+\$\$;
+
+GRANT CONNECT ON DATABASE ${POSTGRES_DB:-music} TO ${GRAFANA_DB_USER:-grafana_ro};
+GRANT USAGE ON SCHEMA public TO ${GRAFANA_DB_USER:-grafana_ro};
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${GRAFANA_DB_USER:-grafana_ro};
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO ${GRAFANA_DB_USER:-grafana_ro};
+EOSQL
