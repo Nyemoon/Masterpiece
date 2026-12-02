@@ -1,0 +1,15 @@
+{$DOMAIN} {
+	encode gzip
+
+	handle /grafana/* {
+		forward_auth web:8000 {
+			uri /auth/grafana-check/
+			copy_headers X-WEBAUTH-USER
+		}
+		reverse_proxy grafana:3000
+	}
+
+	handle {
+		reverse_proxy web:8000
+	}
+}
