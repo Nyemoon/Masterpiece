@@ -9,7 +9,6 @@ services:
 
   web:
     command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60
-    volumes: !override []
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
       interval: 30s
@@ -23,7 +22,6 @@ services:
         max-file: "3"
 
   collector:
-    volumes: !override []
     restart: unless-stopped
     logging:
       driver: json-file
@@ -44,12 +42,11 @@ services:
   caddy:
     env_file:
       - .env
-    ports: !override
+    ports:
       - "80:80"
       - "443:443"
-    volumes: !override
+    volumes:
       - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
       - caddy_config:/config
     restart: unless-stopped
     logging:
