@@ -234,7 +234,32 @@ docker compose exec web python -m pytest -v
 - [x] Fase 1 — Imagens no pipeline (Last.fm + Deezer + `enrich_images` + Admin)
 - [x] Fase 2 — Parede de capas na landing + painéis com imagem no Grafana
 - [x] Fase 3 — Login próprio (`/login/`, `/register/`) + Caddy `forward_auth` + isolamento multiusuário
-- [ ] Fase 4 — Hardening, `docker-compose.prod.yml`, CI/CD, backup e deploy na Oracle Cloud (ARM free tier)
+- [x] Fase 4 (código) — Hardening (`gunicorn` + `whitenoise`), `docker-compose.prod.yml`, `Caddyfile.prod`, CI (`linux/arm64`) e `scripts/backup.sh`
+- [ ] Fase 4 (infra) — Provisionar VM ARM na Oracle Cloud e apontar DNS
+
+---
+
+## Produção (Oracle Cloud / HTTPS)
+
+Suba o stack em produção usando o override `docker-compose.prod.yml` (que ativa `gunicorn`, `WhiteNoise`, logs rotacionados e HTTPS automático via `Caddyfile.prod`):
+
+```bash
+# No .env de produção:
+# DJANGO_DEBUG=0
+# DOMAIN=masterpiece.seudominio.com
+# DJANGO_ALLOWED_HOSTS=masterpiece.seudominio.com
+# CSRF_TRUSTED_ORIGINS=https://masterpiece.seudominio.com
+
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Backup diário do PostgreSQL (com retenção padrão de 14 dias):
+
+```bash
+./scripts/backup.sh
+# Restore:
+# gunzip -c backups/music_YYYYMMDD_HHMMSS.sql.gz | docker compose exec -T db psql -U music -d music
+```
 
 ---
 
