@@ -1,0 +1,14 @@
+services:
+  web:
+    volumes:
+      - .:/app
+
+  collector:
+    volumes:
+      - .:/app
+
+  caddy:
+    ports:
+      - "${CADDY_PORT:-8080}:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
