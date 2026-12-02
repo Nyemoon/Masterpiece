@@ -25,8 +25,6 @@ services:
       - .env
     expose:
       - "8000"
-    volumes:
-      - .:/app
     depends_on:
       db:
         condition: service_healthy
@@ -37,8 +35,6 @@ services:
     command: python manage.py sync_listenbrainz --loop
     env_file:
       - .env
-    volumes:
-      - .:/app
     depends_on:
       db:
         condition: service_healthy
@@ -77,10 +73,7 @@ services:
 
   caddy:
     image: caddy:2-alpine
-    ports:
-      - "${CADDY_PORT:-8080}:80"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
     depends_on:
       - web
